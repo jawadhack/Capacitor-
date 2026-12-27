@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2T 250 PRO</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --card-2: #192233;
+      --text: #f3f6fc;
+      --muted: #93a1b8;
+      --accent: #ff5722;
+      --accent-2: #ff9800;
+      --ok: #22c55e;
+      --warn: #eab308;
+      --danger: #ef4444;
+      --border: #243047;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; min-height: 100vh; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11,15,23,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .logo { font-weight: 900; font-size: 1.15rem; letter-spacing: 0.5px; }
+    .logo span { color: var(--accent); }
+    .badge { font-size: 0.72rem; background: var(--card-2); color: var(--accent-2); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); }
+    main { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .tab { display: none; animation: fade .2s ease; }
+    .tab.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px);} to { opacity: 1; transform: translateY(0);} }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 12px;
+    }
+    h2 { font-size: 1.05rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    h3 { font-size: 0.92rem; color: var(--accent-2); margin: 10px 0 6px; }
+    p, li { color: var(--muted); font-size: 0.88rem; line-height: 1.65; }
+    ul { padding-right: 18px; }
+    .sim-box { background: #0e141f; border: 1px solid var(--border); border-radius: 14px; padding: 12px; text-align: center; margin: 10px 0; }
+    .btn {
+      background: var(--accent); color: #fff; border: none; border-radius: 12px;
+      padding: 10px 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    }
+    .btn.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn.small { padding: 7px 10px; font-size: 0.8rem; border-radius: 10px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input, select, textarea {
+      width: 100%; background: #0d131d; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.9rem;
+    }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 8px 0 4px; }
+    .result-box {
+      margin-top: 10px; background: rgba(255,87,34,0.12); border: 1px solid rgba(255,87,34,0.35);
+      padding: 12px; border-radius: 12px; font-weight: 800; color: #fff; text-align: center;
+    }
+    .check-item {
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px;
+      background: var(--card-2); border-radius: 12px; margin-bottom: 8px; border: 1px solid var(--border);
+    }
+    .check-item input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); }
+    .check-item.done span { text-decoration: line-through; color: var(--muted); }
+    .torque { display: inline-block; font-size: 0.72rem; background: #0d131d; color: var(--accent-2); padding: 2px 7px; border-radius: 6px; margin-right: 4px; }
+    .yt-card { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+    .chat-box { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 10px 0; padding: 4px; }
+    .msg { padding: 10px 12px; border-radius: 12px; font-size: 0.86rem; line-height: 1.55; max-width: 90%; }
+    .msg.bot { background: var(--card-2); align-self: flex-start; border: 1px solid var(--border); }
+    .msg.user { background: var(--accent); color: #fff; align-self: flex-end; }
+    .hours-display { font-size: 2.1rem; font-weight: 900; color: var(--accent-2); text-align: center; margin: 6px 0; }
+    .prog-bg { height: 10px; background: #0d131d; border-radius: 999px; overflow: hidden; margin: 6px 0; border: 1px solid var(--border); }
+    .prog-fill { height: 100%; border-radius: 999px; transition: width .25s; }
+    .status-ok { background: var(--ok); }
+    .status-warn { background: var(--warn); }
+    .status-danger { background: var(--danger); }
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: #0e141f; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px;
+    }
+    nav button {
+      background: none; border: none; color: var(--muted); font-size: 0.68rem;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; cursor: pointer;
+    }
+    nav button .ico { font-size: 1.2rem; }
+    nav button.active { color: var(--accent); font-weight: 800; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">2T <span>250</span> PRO</div>
+    <div class="badge" id="headerHours">0.0 ساعة</div>
+  </header>
+
+  <main>
+    <!-- 1. كيف يعمل المحرك -->
+    <section id="tab-engine" class="tab active">
+      <div class="card">
+        <h2>⚙️ محاكاة عمل محرك 2T 250cc</h2>
+        <div class="sim-box">
+          <svg id="engineSvg" width="220" height="220" viewBox="0 0 220 220">
+            <rect x="65" y="25" width="90" height="105" rx="8" fill="#192233" stroke="#3b4d6e" stroke-width="3"/>
+            <path d="M90 25 L110 10 L130 25" fill="#192233" stroke="#3b4d6e" stroke-width="3"/>
+            <rect x="105" y="5" width="10" height="20" rx="2" fill="#e2e8f0"/>
+            <circle cx="110" cy="160" r="42" fill="#192233" stroke="#3b4d6e" stroke-width="3"/>
+            <circle id="crankPin" cx="110" cy="140" r="7" fill="#ff9800"/>
+            <line id="rod" x1="110" y1="85" x2="110" y2="140" stroke="#94a3b8" stroke-width="9" stroke-linecap="round"/>
+            <rect id="piston" x="72" y="65" width="76" height="34" rx="5" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+            <circle id="spark" cx="110" cy="36" r="10" fill="#ffeb3b" opacity="0"/>
+          </svg>
+          <div style="font-size:0.82rem; color:var(--accent-2); margin-top:4px;" id="strokeLabel">الشوط: ضغط واحتراق</div>
+          <label>سرعة المحرك (RPM): <span id="rpmVal">1500</span></label>
+          <input type="range" id="rpmSlider" min="500" max="6000" step="100" value="1500" />
+        </div>
+        <h3>المكونات الأساسية في 2T</h3>
+        <ul>
+          <li><b>صعود المكبس:</b> يضغط الخليط فوقه ويسحب خليطاً جديداً أسفله إلى الكرنك (Crankcase).</li>
+          <li><b>الاشتعال والنزول:</b> شرارة البوجي تدفع المكبس للأسفل، فتُفتح بوابة العادم وتدخل الشحنة الجديدة.</li>
+          <li><b>صمام العادم (Power Valve):</b> يغيّر ارتفاع بوابة العادم ليعطيك عزماً قوياً على السرعات المنخفضة وقدرة عالية على السرعات العالية.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>⛽ حاسبة خلط الزيت والبنزين (Premix)</h2>
+        <div class="row">
+          <div style="flex:1">
+            <label>كمية البنزين (لتر)</label>
+            <input type="number" id="fuelLiters" value="5" step="0.5" min="0.5" />
+          </div>
+          <div style="flex:1">
+            <label>نسبة الخلط</label>
+            <select id="mixRatio">
+              <option value="32">32:1 (قوي / سباق)</option>
+              <option value="40" selected>40:1 (القياسي 250cc)</option>
+              <option value="50">50:1 (قيادة هادئة)</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn" style="width:100%; margin-top:10px;" onclick="calcPremix()">احسب كمية الزيت</button>
+        <div class="result-box" id="mixResult">أضف 125 مل من زيت 2T</div>
+      </div>
+    </section>
+
+    <!-- 2. الفك والتركيب -->
+    <section id="tab-rebuild" class="tab">
+      <div class="card">
+        <h2>🔧 خطوات الفك والتركيب (Top End)</h2>
+        <p>قم بتعليم كل خطوة تنجزها (تُحفظ تلقائياً). تحقق دائماً من قيم العزم الدقيقة في دليل الصيانة الخاص بموديلك.</p>
+        <div id="checklistContainer" style="margin-top:10px;"></div>
+        <button class="btn secondary small" onclick="resetChecklist()">إعادة ضبط القائمة</button>
+      </div>
+    </section>
+
+    <!-- 3. فيديوهات يوتيوب -->
+    <section id="tab-videos" class="tab">
+      <div class="card">
+        <h2>📺 مكتبة شروحات يوتيوب</h2>
+        <p>ابحث وشاهد الشروحات العملية مباشرة على يوتيوب حسب المرحلة:</p>
+        <div id="ytContainer" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- 4. مساعد AI ميكانيكي -->
+    <section id="tab-ai" class="tab">
+      <div class="card">
+        <h2>🤖 مساعد الميكانيك الذكي</h2>
+        <p>اسأل عن أي عطل، لون البوجي، الكربوريتر، أو أدخل مفتاح Gemini API لتفعيل الذكاء الكامل:</p>
+        <div class="row" style="margin-top:8px;">
+          <input type="password" id="apiKeyInput" placeholder="اختياري: مفتاح Gemini API" />
+          <button class="btn secondary small" onclick="saveApiKey()">حفظ المفتاح</button>
+        </div>
+        <div class="chat-box" id="chatBox">
+          <div class="msg bot">أهلاً بك! أنا مساعد محرك 2T 250cc. اسألني مثلاً: "لون البوجي أسود" أو "المحرك لا يشتغل" أو "صوت طقطقة".</div>
+        </div>
+        <div class="row">
+          <input type="text" id="chatInput" placeholder="اكتب سؤالك الميكانيكي هنا..." style="flex:1" />
+          <button class="btn" onclick="sendChat()">إرسال</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. الصيانة الدورية -->
+    <section id="tab-maint" class="tab">
+      <div class="card">
+        <h2>🛠️ عدّاد ساعات التشغيل</h2>
+        <div class="hours-display" id="hoursDisplay">0.0 ساعة</div>
+        <div class="row" style="justify-content:center;">
+          <button class="btn small" onclick="addHours(0.5)">+0.5 ساعة</button>
+          <button class="btn small" onclick="addHours(1)">+1 ساعة</button>
+          <button class="btn small" onclick="addHours(2)">+2 ساعة</button>
+          <button class="btn secondary small" onclick="addHours(-0.5)">-0.5</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>📅 جدول الصيانة الدورية بالساعات</h2>
+        <div id="maintContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" onclick="openTab('engine', this)"><span class="ico">⚙️</span>المحرك</button>
+    <button onclick="openTab('rebuild', this)"><span class="ico">🔧</span>فك وتركيب</button>
+    <button onclick="openTab('videos', this)"><span class="ico">📺</span>فيديو</button>
+    <button onclick="openTab('ai', this)"><span class="ico">🤖</span>مساعد AI</button>
+    <button onclick="openTab('maint', this)"><span class="ico">🛠️</span>الصيانة</button>
+  </nav>
+
+  <script>
+    // التنقل بين الأقسام
+    function openTab(id, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // محاكاة المكبس والكرنك
+    let angle = 0;
+    const piston = document.getElementById('piston');
+    const rod = document.getElementById('rod');
+    const crankPin = document.getElementById('crankPin');
+    const spark = document.getElementById('spark');
+    const strokeLabel = document.getElementById('strokeLabel');
+    const rpmSlider = document.getElementById('rpmSlider');
+    const rpmVal = document.getElementById('rpmVal');
+
+    rpmSlider.addEventListener('input', () => rpmVal.textContent = rpmSlider.value);
+
+    function animateEngine() {
+      const speed = Number(rpmSlider.value) / 28000;
+      angle = (angle + speed * 3.14) % (Math.PI * 2);
+      const r = 20, cx = 110, cy = 160;
+      const px = cx + Math.sin(angle) * r;
+      const py = cy - Math.cos(angle) * r;
+      const pistonY = 65 - Math.cos(angle) * 20;
+
+      crankPin.setAttribute('cx', px);
+      crankPin.setAttribute('cy', py);
+      rod.setAttribute('x1', 110);
+      rod.setAttribute('y1', pistonY + 17);
+      rod.setAttribute('x2', px);
+      rod.setAttribute('y2', py);
+      piston.setAttribute('y', pistonY);
+
+      if (Math.abs(Math.cos(angle) - 1) < 0.08) {
+        spark.setAttribute('opacity', '1');
+        strokeLabel.textContent = 'الشوط: اشتعال (Ignition)';
+      } else {
+        spark.setAttribute('opacity', '0');
+        strokeLabel.textContent = Math.sin(angle) >= 0 ? 'الشوط: تمدد وطرد عادم' : 'الشوط: سحب وضغط';
+      }
+      requestAnimationFrame(animateEngine);
+    }
+    animateEngine();
+
+    // حاسبة الخلط Premix
+    function calcPremix() {
+      const l = parseFloat(document.getElementById('fuelLiters').value) || 0;
+      const r = parseFloat(document.getElementById('mixRatio').value) || 40;
+      const ml = Math.round((l * 1000) / r);
+      document.getElementById('mixResult').textContent = `أضف ${ml} مل من زيت 2T`;
+    }
+    calcPremix();
+
+    // قائمة الفك والتركيب
+    const rebuildSteps = [
+      { id: 1, title: 'تفريغ سائل التبريد وفك المقعد وخزان الوقود', torque: 'فك' },
+      { id: 2, title: 'فك العادم (Pipe) والكربوريتر ووصلات Power Valve', torque: 'فك' },
+      { id: 3, title: 'فك غطاء السلندر (Cylinder Head) بتقاطع متساوٍ', torque: '22-27 Nm' },
+      { id: 4, title: 'فك السلندر وإخراج البستون مع تغطية الكرنك بقماش نظيف', torque: '28-35 Nm' },
+      { id: 5, title: 'فحص جدار السلندر وتنظيف صمام العادم Power Valve', torque: 'فحص' },
+      { id: 6, title: 'تركيب البستون الجديد (السهم نحو العادم) والحلقات والزيت', torque: 'تركيب' },
+      { id: 7, title: 'تركيب الجوان الجديد وشد السلندر والغطاء بالتقاطع', torque: 'حسب الدليل' }
+    ];
+    let doneSteps = JSON.parse(localStorage.getItem('2t_done_steps') || '[]');
+    function renderChecklist() {
+      const c = document.getElementById('checklistContainer');
+      c.innerHTML = '';
+      rebuildSteps.forEach(s => {
+        const checked = doneSteps.includes(s.id);
+        const div = document.createElement('div');
+        div.className = 'check-item' + (checked ? ' done' : '');
+        div.innerHTML = `<input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleStep(${s.id})">
+          <div><span>${s.title}</span> <span class="torque">${s.torque}</span></div>`;
+        c.appendChild(div);
+      });
+    }
+    function toggleStep(id) {
+      doneSteps = doneSteps.includes(id) ? doneSteps.filter(x => x !== id) : [...doneSteps, id];
+      localStorage.setItem('2t_done_steps', JSON.stringify(doneSteps));
+      renderChecklist();
+    }
+    function resetChecklist() {
+      doneSteps = [];
+      localStorage.setItem('2t_done_steps', '[]');
+      renderChecklist();
+    }
+    renderChecklist();
+
+    // مكتبة يوتيوب
+    const ytLinks = [
+      { title: 'فك وتركيب Top End كامل (250 2-Stroke)', q: '250 2 stroke top end rebuild tutorial' },
+      { title: 'تنظيف وضبط Power Valve', q: '250 2 stroke power valve cleaning rebuild' },
+      { title: 'ضبط الكربوريتر Jetting لمحركات 2T', q: '2 stroke dirt bike carburetor jetting tuning' },
+      { title: 'فك الكلتش وتغيير الأقراص', q: '250 2t clutch replacement tutorial' }
+    ];
+    document.getElementById('ytContainer').innerHTML = ytLinks.map(v => `
+      <div class="yt-card">
+        <div style="font-size:0.86rem; font-weight:700;">${v.title}</div>
+        <a class="btn small" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.q)}" style="text-decoration:none;">مشاهدة</a>
+      </div>
+    `).join('');
+
+    // مساعد AI
+    document.getElementById('apiKeyInput').value = localStorage.getItem('2t_gemini_key') || '';
+    function saveApiKey() {
+      localStorage.setItem('2t_gemini_key', document.getElementById('apiKeyInput').value.trim());
+      alert('تم حفظ المفتاح محلياً على جهازك.');
+    }
+    function addMsg(text, who) {
+      const box = document.getElementById('chatBox');
+      const m = document.createElement('div');
+      m.className = 'msg ' + who;
+      m.textContent = text;
+      box.appendChild(m);
+      box.scrollTop = box.scrollHeight;
+    }
+    async function sendChat() {
+      const input = document.getElementById('chatInput');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      addMsg(q, 'user');
+      const key = localStorage.getItem('2t_gemini_key');
+      if (key) {
+        addMsg('جاري التفكير...', 'bot');
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: `أنت خبير ميكانيك محركات موتوكروس 2T 250cc. أجب بإيجاز ووضوح بالعربية: ${q}` }] }] })
+          });
+          const data = await res.json();
+          document.getElementById('chatBox').lastChild.textContent =
+            data?.candidates?.[0]?.content?.parts?.[0]?.text || 'لم أستطع الحصول على رد.';
+        } catch (e) {
+          document.getElementById('chatBox').lastChild.textContent = 'خطأ في الاتصال بالإنترنت أو المفتاح.';
+        }
+      } else {
+        let reply = 'جرّب فحص البوجي، فلتر الهواء، ونسبة خلط الزيت 40:1. (أضف مفتاح Gemini API بالأعلى للإجابات المفتوحة).';
+        if (q.includes('بوجي') || q.includes('اسود') || q.includes('أسود')) reply = 'البوجي الأسود الرطب يعني الخليط غني (Rich): قلل الجت أو تحقق من نظافة فلتر الهواء ونسبة الزيت.';
+        else if (q.includes('لا يشتغل') || q.includes('ما يشتغل')) reply = 'تحقق من 3 أشياء: الشرارة (Spark)، وصول البنزين (Carburetor)، والضغط (Compression).';
+        else if (q.includes('صوت') || q.includes('طقطقة')) reply = 'افحص تآكل البستون/الحلقات أو خلوص صمام العادم أو محامل ذراع التوصيل (Con-rod).';
+        addMsg(reply, 'bot');
+      }
+    }
+
+    // الصيانة الدورية
+    let engineHours = parseFloat(localStorage.getItem('2t_hours') || '0');
+    const tasks = [
+      { id: 'air', name: 'تنظيف وتشحيم فلتر الهواء', interval: 5 },
+      { id: 'gear', name: 'تغيير زيت الجير', interval: 10 },
+      { id: 'plug', name: 'فحص / تغيير البوجي', interval: 15 },
+      { id: 'pv', name: 'تنظيف صمام العادم Power Valve', interval: 25 },
+      { id: 'piston', name: 'تغيير البستون والحلقات (Top End)', interval: 40 }
+    ];
+    let lastDone = JSON.parse(localStorage.getItem('2t_last_done') || '{}');
+
+    function addHours(h) {
+      engineHours = Math.max(0, Math.round((engineHours + h) * 10) / 10);
+      localStorage.setItem('2t_hours', engineHours);
+      renderMaint();
+    }
+    function markDone(id) {
+      lastDone[id] = engineHours;
+      localStorage.setItem('2t_last_done', JSON.stringify(lastDone));
+      renderMaint();
+    }
+    function renderMaint() {
+      document.getElementById('hoursDisplay').textContent = engineHours.toFixed(1) + ' ساعة';
+      document.getElementById('headerHours').textContent = engineHours.toFixed(1) + ' ساعة';
+      const c = document.getElementById('maintContainer');
+      c.innerHTML = tasks.map(t => {
+        const used = Math.max(0, engineHours - (lastDone[t.id] || 0));
+        const pct = Math.min(100, Math.round((used / t.interval) * 100));
+        const cls = pct >= 100 ? 'status-danger' : pct >= 75 ? 'status-warn' : 'status-ok';
+        return `<div style="margin-bottom:12px;">
+          <div class="row" style="justify-content:space-between;">
+            <b style="font-size:0.86rem;">${t.name}</b>
+            <span style="font-size:0.78rem; color:var(--muted);">${used.toFixed(1)} / ${t.interval} س</span>
+          </div>
+          <div class="prog-bg"><div class="prog-fill ${cls}" style="width:${pct}%"></div></div>
+          <button class="btn secondary small" onclick="markDone('${t.id}')">تمت الصيانة الآن</button>
+        </div>`;
+      }).join('');
+    }
+    renderMaint();
+  </script>
+</body>
+</html>
